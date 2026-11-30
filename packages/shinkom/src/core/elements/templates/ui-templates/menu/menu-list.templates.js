@@ -1,0 +1,1 @@
+export const menu_list_html = `<div class="sk-menu-list"></div>`

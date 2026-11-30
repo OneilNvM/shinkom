@@ -1,0 +1,1 @@
+export const ui_foot_html = `<footer class="sk-foot"></footer>`

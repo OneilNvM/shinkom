@@ -1,0 +1,1 @@
+export const ui_main_html = `<main class="sk-compat-ui-main"></main>`

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
 import pkg from './package.json' with { type: 'json' }
+import { watchElementTemplatesPlugin } from './plugins/watchTemplatesPlugin.ts'
 
 export default defineConfig({
     base: '/shinkom/',
@@ -25,5 +26,6 @@ export default defineConfig({
     },
     server: {
         open: 'tests/dev/index.html'
-    }
+    },
+    plugins: [watchElementTemplatesPlugin()]
 })

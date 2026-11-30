@@ -1,0 +1,1 @@
+export const ui_nav_html = `<nav class="sk-top-nav"></nav>`
