@@ -35,7 +35,7 @@ export class CompatControlPanel extends UIComponent {
      * @param {ShinkomState} stateService 
      */
     constructor(bus, stateService) {
-        super(bus, stateService)
+        super("control-panel", bus, stateService)
 
         CompatControlPanel.register()
 

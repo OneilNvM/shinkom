@@ -13,15 +13,17 @@ import { ShinkomState } from "./state-service";
  */
 export class UIComponent {
     /**
+     * @param {string} name
      * @param {ShinkomBus} bus
      * @param {ShinkomState} stateService
      */
-    constructor(bus, stateService) {
+    constructor(name, bus, stateService) {
         if (this.constructor === UIComponent) {
             throw new Error("UIComponent is an abstract class and cannot be instantiated.")
         }
 
-        this.bus = bus;
+        this.name = name
+        this.bus = bus
         this.stateService = stateService
 
         stateService.subscribe((prop, val) => {

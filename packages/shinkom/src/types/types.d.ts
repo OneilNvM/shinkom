@@ -29,6 +29,27 @@ export interface ShinkomEventTarget extends EventTarget {
 
 export type ShinkomEventListener<K extends keyof ShinkomEventMap> = (this: ShinkomEventTarget, ev: ShinkomEventMap[K]) => void
 
+export type PointerState = {
+    x: number;
+    y: number;
+    active: boolean;
+}
+
+export type HSL = {
+    hue: number;
+    saturation: number;
+    lightness: number;
+}
+
+export type ParticleClusterConfig = {
+    offsetX: number;
+    offsetY: number;
+    spreadRadius: number;
+    count: number;
+    drawSize: number;
+    color: HSL;
+}
+
 type VersionValue = string | false;
 /**
  * This interface was referenced by `CompatDataFile`'s JSON-Schema

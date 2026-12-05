@@ -1,10 +1,13 @@
 /**@typedef {import('../../types/public').UISharedState} UISharedState */
-import { ShinkomBus, ShinkomState, UIComponent } from '../../core' 
+import { ShinkomBus, ShinkomState, UIComponent } from '../../core'
+import { CompatUIElement } from '../../core/elements'
 
 /**@type {WeakMap<WeakKey, UISharedState>} */
 const internalState = new WeakMap()
 
 export class CompatUI {
+    /**@type {AbortController | null} */
+    #compatUIController = null
     /**
      * Initializes the provided UI components.
      * 
@@ -22,7 +25,20 @@ export class CompatUI {
         /**@type {UIComponent[]} */
         this.components = components
 
+        CompatUI.register()
+
+        /**@type {CompatUIElement | null} */
+        this.compatUIEl = null
+
         internalState.set(this, stateService.getState())
+    }
+
+    static register() {
+        if (typeof window !== 'undefined' && 'customElements' in globalThis) {
+            if (!globalThis.customElements.get('sk-compat-ui')) {
+                globalThis.customElements.define('sk-compat-ui', CompatUIElement)
+            }
+        }
     }
 
     /**
@@ -42,8 +58,33 @@ export class CompatUI {
             this.components.forEach(comp => comp.mount())
 
             this.#bindState()
+
+            this.compatUIEl = /**@type {CompatUIElement} */(document.createElement('sk-compat-ui'))
+
+            this.compatUIEl.components = this.components
+
+            document.body.appendChild(this.compatUIEl)
+
+            this.#setupShadowListeners()
         } catch (error) {
             console.error(`Compat UI initialization error: ${error}`)
+        }
+    }
+
+    #setupShadowListeners() {
+        if (!this.compatUIEl) return
+
+        this.#compatUIController = new AbortController()
+
+        const { signal } = this.#compatUIController
+
+        this.compatUIEl.shadowHost.addEventListener('click', this.#handleClickEvents, { signal })
+    }
+
+    #resetInternalState() {
+        if (this.#compatUIController) {
+            this.#compatUIController.abort()
+            this.#compatUIController = null
         }
     }
 
@@ -54,5 +95,27 @@ export class CompatUI {
         this.components.forEach(comp => {
             comp.unmount()
         })
+        this.components = []
+
+        this.#resetInternalState()
+
+        if (this.compatUIEl) {
+            this.compatUIEl.remove()
+            this.compatUIEl = null
+        }
+    }
+
+    /**@param {PointerEvent} e */
+    #handleClickEvents = e => {
+        switch (/**@type {HTMLElement} */(e.target).id) {
+            case "sk-menu-ic": {
+                console.log("clicked menu icon")
+                break
+            }
+            case "sk-ctrl-pnl-ic": {
+                console.log("clicked control panel icon")
+                break
+            }
+        }
     }
 }

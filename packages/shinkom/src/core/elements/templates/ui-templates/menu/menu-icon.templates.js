@@ -1,0 +1,1 @@
+export const menu_icon_html = `<div id="sk-menu-ic" class="sk-menu-ic"></div>`

@@ -9,17 +9,91 @@ body {
     background-color: #1E1E1E;
 }
 
+:host {
+    --sk-ui-ty: 100%;
+}
+
+.sk-compat-ui-container {
+    --sk-ty-offset: 16px;
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) translateY(calc(var(--sk-ui-ty) - var(--sk-ty-offset)));
+    width: 70vw;
+    height: 65lvh;
+    min-width: 50rem;
+    z-index: 11;
+    will-change: transform;
+    animation: startup-anim-scale 500ms ease-in-out 500ms;
+    transform-origin: center;
+}
+
+.sk-compat-ui-container::before {
+    content: '';
+    position: absolute;
+    top: -1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24rem;
+    height: 48rem;
+    background-color: #1E007480;
+    filter: blur(30px);
+    border-radius: 100%;
+    animation: startup-anim-op 1s ease-in-out 1.1s;
+    transition: opacity 350ms ease-in-out;
+    opacity: 0;
+}
+
+.sk-compat-ui-container:has(.sk-compat-ui-puller:hover) {
+    &::before {
+        opacity: 1;
+    }
+}
+
+.sk-compat-ui-container:has(.sk-compat-ui-puller:active) {
+    &::before {
+        opacity: 0;
+    }
+}
+
+@keyframes startup-anim-op {
+    0% {opacity: 0;}
+    50% {opacity: 1;}
+    100% {opacity: 0;}
+}
+
+@keyframes startup-anim-scale {
+    0% {
+        transform: translateX(-50%) translateY(calc(var(--sk-ui-ty) - var(--sk-ty-offset))) scale(1);
+    }
+    50% {
+        transform: translateX(-50%) translateY(calc(var(--sk-ui-ty) - var(--sk-ty-offset) + 8vh)) scale(1.25);
+    }
+    100% {
+        transform: translateX(-50%) translateY(calc(var(--sk-ui-ty) - var(--sk-ty-offset))) scale(1);
+    }
+}
+
+.sk-compat-ui-puller {
+    --sk-ty-offset: 0px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-block: 1rem;
+    padding-inline: 3rem;
+    background-color: rgba(138, 43, 226, 0);
+    z-index: 10;
+    touch-action: none;
+    user-select: none;
+}
+
 .sk-compat-ui-frame {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: fixed;
-    top: 35%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70vw;
-    min-width: 50rem;
-    height: 65lvh;
+    width: 100%;
+    height: 100%;
     background-color: blue;
     clip-path: polygon(
         0 100%,
@@ -92,86 +166,6 @@ body {
     text-align: center;
 }
 
-.sk-cb-grp {
-    width: 20rem;
-    height: 18rem;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    filter: blur(10px);
-}
-
-.sk-cb-pink {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%) translateY(-7rem);
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(
-        circle, 
-        #F200FF40 0%,
-        #f200ff25 40%,
-        #F200FF00 70%
-    );
-}
-.sk-cb-red {
-    position: absolute;
-    left: calc(100% - 30px);
-    transform: translateX(-50%) translateY(-2rem);
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(
-        circle, 
-        #FF000040 0%,
-        #FF000025 40%,
-        #FF000000 70%
-    );
-}
-.sk-cb-blue {
-    position: absolute;
-    left: calc(0% + 30px);
-    transform: translateX(-50%) translateY(-2rem);
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(
-        circle, 
-        #000DFF40 0%,
-        #000DFF25 40%,
-        #000DFF00 70%
-    );
-}
-.sk-cb-yellow {
-    position: absolute;
-    left: calc(75% + 10px);
-    transform: translateX(-50%) translateY(4rem);
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(
-        circle, 
-        #E1FF0040 0%,
-        #E1FF0025 40%,
-        #E1FF0000 70%
-    );
-}
-.sk-cb-green {
-    position: absolute;
-    left: calc(25% - 10px);
-    transform: translateX(-50%) translateY(4rem);
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(
-        circle, 
-        #00FF0040 0%,
-        #00FF0025 40%,
-        #00FF0000 70%
-    );
-}
-
 .sk-menu-ic {
     position: relative;
     width: 3rem;
@@ -215,6 +209,10 @@ body {
     background-image: linear-gradient(-45deg, #1F1F1F, #020202);
     z-index: 1;
     transition: transform 1.2s linear(0, 0.0169, 0.0635, 0.1336, 0.2212, 0.3208, 0.427, 0.5354, 0.6422, 0.7439, 0.8382, 0.923, 0.997, 1.0595, 1.1103, 1.1495, 1.1776, 1.1955, 1.2041, 1.2047, 1.1984, 1.1866, 1.1705, 1.1514, 1.1302, 1.1081, 1.0859, 1.0643, 1.044, 1.0255, 1.009, 0.9948, 0.983, 0.9736, 0.9665, 0.9617, 0.9589, 0.9578, 0.9584, 0.9602, 0.963, 0.9666, 0.9707, 0.9752, 0.9798, 0.9843, 0.9886, 0.9926, 0.9963, 0.9995, 1.0022, 1.0044, 1.0061, 1.0074, 1.0082, 1.0086, 1.0086, 1.0084, 1.008, 1.0073, 1.0065, 1.0056, 1.0047, 1.0038, 1.0028, 1.002, 1.0012, 1.0005, 0.9999, 0.9993, 0.9989, 0.9986, 0.9984, 0.9983, 0.9982, 0.9982, 0.9983, 0.9984, 0.9986, 0.9987, 0.9989, 0.9991, 0.9993, 0.9995, 0.9997, 0.9998, 1, 1.0001, 1.0002, 1.0002, 1.0003, 1.0003, 1.0004, 1.0004, 1.0004, 1.0003, 1.0003, 1.0003, 1.0002, 1.0002, 1);
+}
+
+.sk-ctrl-panel-ic svg {
+    pointer-events: none;
 }
 
 .sk-ctrl-panel-ic:hover {

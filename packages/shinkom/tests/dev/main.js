@@ -6,7 +6,7 @@ import maincss from './css/main.css?raw'
 
 const shinkom = new Shinkom({
     inspector: {
-        disabled: false,
+        disabled: true,
         keyboardShortcuts: true
     },
     engine: {

@@ -35,7 +35,7 @@ export class CompatView extends UIComponent {
      * @param {ShinkomState} state 
      */
     constructor(bus, state) {
-        super(bus, state)
+        super("compat-view", bus, state)
 
         this.#stateService = state
 
@@ -69,7 +69,6 @@ export class CompatView extends UIComponent {
                 globalThis.customElements.define("sk-history-item", ResultsHistoryItem)
             }
         }
-
     }
 
     /**

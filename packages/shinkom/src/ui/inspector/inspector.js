@@ -49,7 +49,7 @@ export class CompatInspector extends UIComponent {
      * @param {InspectorConfig | undefined} config 
      */
     constructor(bus, stateService, config = undefined) {
-        super(bus, stateService)
+        super("compat-inspector", bus, stateService)
 
         CompatInspector.register()
 

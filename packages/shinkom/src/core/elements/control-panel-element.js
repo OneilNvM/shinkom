@@ -45,7 +45,7 @@ export class CompatControlPanelElement extends BaseElement {
         Object.assign(this.shadowHost.style, {
             position: 'fixed',
             top: '2rem',
-            left: '2rem',
+            right: '4rem',
             zIndex: '992',
         })
 

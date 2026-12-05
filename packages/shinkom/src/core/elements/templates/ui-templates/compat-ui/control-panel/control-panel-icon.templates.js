@@ -1,5 +1,4 @@
-export const compat_ui_nav_html = `<div class="sk-menu-ic"></div>
-<div class="sk-ctrl-panel-ic">
+export const control_panel_icon_html = `<div id="sk-ctrl-pnl-ic" class="sk-ctrl-panel-ic">
     <svg width="36" height="52" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
         <line x1="7.5" x2="7.5" y2="7" stroke="white" />
         <line x1="7.5" y1="14" x2="7.5" y2="26" stroke="white" />
