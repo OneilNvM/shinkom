@@ -55,15 +55,16 @@ export class CompatUI {
      */
     init() {
         try {
-            this.components.forEach(comp => comp.mount())
-
             this.#bindState()
-
             this.compatUIEl = /**@type {CompatUIElement} */(document.createElement('sk-compat-ui'))
 
             this.compatUIEl.components = this.components
 
             document.body.appendChild(this.compatUIEl)
+
+            this.components.forEach(comp => {
+                if (this.compatUIEl) comp.mount(this.compatUIEl.uiContainer)
+            })
 
             this.#setupShadowListeners()
         } catch (error) {

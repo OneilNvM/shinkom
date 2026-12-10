@@ -1,5 +1,6 @@
 /**@typedef {import("../types/public").UISharedState} UISharedState */
 /**@typedef {import("../types/public").UISharedStateProps} UISharedStateProps */
+import { CompatUIElement } from "./elements";
 import { ShinkomBus } from "./event-bus";
 import { ShinkomState } from "./state-service";
 
@@ -35,8 +36,9 @@ export class UIComponent {
      * Mounts the component into the DOM.
      *
      * Subclasses must implement this method to create and attach their UI.
+     * @param {HTMLElement} _container
      */
-    mount() {
+    mount(_container) {
         throw new Error("mount() method must be implemented.")
     }
 

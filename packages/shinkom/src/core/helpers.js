@@ -8,7 +8,7 @@ export const getModulePath = async (modulePath) => {
     const module = await import("node:module")
     try {
         const require = module.createRequire(import.meta.url)
-        
+
         const mPath = require.resolve(modulePath)
         return mPath
     } catch (_error) {
@@ -40,4 +40,17 @@ export function getStyleSheet(cache, styles) {
     }
 
     return cache
+}
+
+/**
+ * @param {string} html 
+ * @returns 
+ */
+export function createHTMLElement(html) {
+    const template = document.createElement('template')
+    template.innerHTML = html
+
+    const el = template.content.firstElementChild
+    if (el === null) throw new Error("Could not create HTML element from HTML string. No first element child.")
+    return el
 }

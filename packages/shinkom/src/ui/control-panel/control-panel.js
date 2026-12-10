@@ -1,7 +1,7 @@
 /**@typedef {import('../../types/public').UISharedState} UISharedState */
 /**@typedef {import('../../types/public').UISharedStateProps} UISharedStateProps */
 import { ShinkomBus, ShinkomState, UIComponent } from '../../core';
-import { CompatControlPanelElement } from '../../core/elements';
+import { CompatControlPanelElement, ControlPanelItem } from '../../core/elements';
 
 /**
  * CompatControlPanel manages the visibility, tabs, and input controls of
@@ -68,8 +68,13 @@ export class CompatControlPanel extends UIComponent {
      * Register custom elements to the CustomElementRegistry.
      */
     static register() {
-        if (typeof window !== 'undefined' && 'customElements' in globalThis && !globalThis.customElements.get('sk-control-panel')) {
-            globalThis.customElements.define('sk-control-panel', CompatControlPanelElement)
+        if (typeof window !== 'undefined' && 'customElements' in globalThis) {
+            if (!globalThis.customElements.get('sk-control-panel')) {
+                globalThis.customElements.define('sk-control-panel', CompatControlPanelElement)
+            }
+            if (!globalThis.customElements.get('sk-control-panel-item')) {
+                globalThis.customElements.define('sk-control-panel-item', ControlPanelItem)
+            }
         }
     }
 
@@ -129,12 +134,15 @@ export class CompatControlPanel extends UIComponent {
         }
     }
 
-    mount() {
+    /**@param {HTMLDivElement} container */
+    mount(container) {
         if (this.controlPanelEl || document.querySelector('sk-control-panel')) return
 
         this.controlPanelEl = /**@type {CompatControlPanelElement}*/(document.createElement('sk-control-panel'))
 
-        document.body.appendChild(this.controlPanelEl)
+        this.controlPanelEl._state = this.stateService
+
+        container.appendChild(this.controlPanelEl)
 
         this.#setupShadowListeners()
 
@@ -251,11 +259,15 @@ export class CompatControlPanel extends UIComponent {
                 }
                 break;
             }
-            case 'sk-toggle-inspector':
+            case 'sk-insp-toggle-btn':
                 this.bus.emit('ci:toggle')
+
+                if (this.#stateBind) /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspectorActive)
+
                 break;
-            case 'sk-toggle-elements':
-                this.multiElements = !this.multiElements
+            case 'sk-multi-check-btn':
+                this.multiElements = !this.multiElements;
+                /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.multiElements)
                 if (this.depthLevelInput) {
                     if (this.multiElements) {
                         this.depthLevelInput.disabled = false
@@ -263,20 +275,24 @@ export class CompatControlPanel extends UIComponent {
                         this.depthLevelInput.disabled = true
                     }
                 }
+                
                 if (this.#stateBind)
                     this.#stateBind.multiElements = this.multiElements
                 break;
-            case 'sk-toggle-switching':
-                if (this.#stateBind)
-                    this.#stateBind.inspectorSwitching = !this.#stateBind.inspectorSwitching
+            case 'sk-switching-btn':
+                if (this.#stateBind) {
+                    this.#stateBind.inspectorSwitching = !this.#stateBind.inspectorSwitching;
+
+                    /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspectorSwitching)
+                }
                 break;
-            case 'sk-create-inspector':
+            case 'sk-insp-create-btn':
                 this.bus.emit('ci:create')
                 break;
-            case 'sk-reset-inspector':
+            case 'sk-insp-reset-btn':
                 this.bus.emit('ci:reset')
                 break;
-            case 'sk-destroy-inspector':
+            case 'sk-insp-destroy-btn':
                 this.bus.emit('ci:destroy')
                 break;
             case 'sk-clear-history':

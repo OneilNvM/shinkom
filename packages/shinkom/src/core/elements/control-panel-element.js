@@ -1,12 +1,19 @@
-import { getStyleSheet } from "../helpers"
-import { controlPanelCompatViewTab, controlPanelHTML, controlPanelInspectorTab, controlPanelStyles, controlPanelTransitions } from "./templates/control-panel.templates"
+import { ShinkomBus } from "../event-bus"
+import { createHTMLElement, getStyleSheet } from "../helpers"
+import { ShinkomState } from "../state-service"
+import { ControlPanelItem } from "./control-panel-item"
+import { controlPanelStyles, controlPanelTransitions } from "./templates/control-panel.templates"
 import { hostStyles } from "./templates/root-styles.template"
+import { control_panel_list_html } from "./templates/ui-templates/compat-ui/control-panel/control-panel-list.templates"
+import { control_panel_modal_html } from "./templates/ui-templates/compat-ui/control-panel/control-panel-modal.templates"
+import { control_panel_nav_html } from "./templates/ui-templates/compat-ui/control-panel/control-panel-nav.templates"
+import { control_panel_styles_css } from "./templates/ui-templates/compat-ui/control-panel/control-panel-styles.templates"
 
 /**
  * @type {typeof HTMLElement}
  */
 // @ts-ignore
-const BaseElement = typeof window !== "undefined" ? HTMLElement : class {}
+const BaseElement = typeof window !== "undefined" ? HTMLElement : class { }
 
 /**@type {CSSStyleSheet | null} */
 let cachedHostStyleSheet = null
@@ -35,6 +42,19 @@ export class CompatControlPanelElement extends BaseElement {
 
         this.shadowHost = document.createElement('div')
         this.shadowHost.id = 'sk-shadow-host'
+        this.shadowHost.innerHTML = control_panel_modal_html
+
+        const styles = document.createElement('style')
+        styles.textContent = control_panel_styles_css
+        this.shadowRootRef.appendChild(styles)
+        this.shadowRootRef.appendChild(this.shadowHost)
+
+        this.container = /**@type {HTMLDivElement} */(this.shadowRootRef.getElementById('sk-ctrl-panel-modal'))
+
+        /**@type {ShinkomBus | null} */
+        this._bus = null
+        /**@type {ShinkomState | null} */
+        this._state = null
 
         cachedHostStyleSheet = getStyleSheet(cachedHostStyleSheet, hostStyles)
         cachedStyleSheet = getStyleSheet(cachedStyleSheet, controlPanelStyles)
@@ -42,29 +62,22 @@ export class CompatControlPanelElement extends BaseElement {
     }
 
     connectedCallback() {
-        Object.assign(this.shadowHost.style, {
-            position: 'fixed',
-            top: '2rem',
-            right: '4rem',
-            zIndex: '992',
-        })
-
-        if (cachedTransitions)
-            document.adoptedStyleSheets.push(cachedTransitions)
-
-        if (cachedHostStyleSheet)
-            this.shadowRootRef.adoptedStyleSheets = [cachedHostStyleSheet]
-        
-        if (cachedStyleSheet)
-            this.shadowRootRef.adoptedStyleSheets.push(cachedStyleSheet)
-
-        this.shadowRootRef.appendChild(this.shadowHost)
-
+        this.injectFontLink()
         this.render()
     }
 
     disconnectedCallback() {
         document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== cachedTransitions)
+        const fontLink = document.getElementById('sk-font-link')
+        if (fontLink) document.head.removeChild(fontLink)
+    }
+
+    injectFontLink() {
+        const link = document.createElement('link')
+        link.id = "sk-font-link"
+        link.href = "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        link.rel = "stylesheet"
+        document.head.appendChild(link)
     }
 
     /**
@@ -74,8 +87,6 @@ export class CompatControlPanelElement extends BaseElement {
      * @param {"inspector" | "compatView" | undefined} tab 
      */
     render(tab = undefined) {
-        this.shadowHost.innerHTML = controlPanelHTML
-
         tab ? this.renderTabContent(tab) : this.renderTabContent("inspector")
     }
 
@@ -84,18 +95,70 @@ export class CompatControlPanelElement extends BaseElement {
      * @param {"inspector" | "compatView"} tab 
      */
     renderTabContent(tab) {
-        const main = this.shadowRootRef.getElementById('sk-control-panel-main')
-
         switch (tab) {
             case "inspector":
-                if (main) main.innerHTML = controlPanelInspectorTab
+                this.container.replaceChildren(this.renderInspectorTab())
                 break;
             case "compatView":
-                if (main) main.innerHTML = controlPanelCompatViewTab
+                
                 break;
             default:
                 break;
         }
+    }
+
+    renderInspectorTab() {
+        try {
+            const nav = createHTMLElement(control_panel_nav_html)
+            const list = createHTMLElement(control_panel_list_html)
+
+            list.appendChild(this.renderListItems("inspector"))
+
+            const fragment = document.createDocumentFragment()
+            fragment.appendChild(nav)
+            fragment.appendChild(list)
+
+            const tabText = fragment.getElementById('sk-ctrl-pnl-tab')
+            if (tabText) tabText.innerText = "Inspector"
+
+            return fragment
+        } catch (error) {
+            throw error
+        }
+    }
+
+    /**@param {string} page */
+    renderListItems(page) {
+        const frag = document.createDocumentFragment()
+
+        switch (page) {
+            case "inspector": {
+                const panelDefs = [
+                    { key: 'multiCheck', id: 'sk-multi-check' },
+                    { key: 'switching', id: 'sk-switching' },
+                    { key: 'inspToggle', id: 'sk-insp-toggle' },
+                    { key: 'inspCreate', id: 'sk-insp-create' },
+                    { key: 'inspReset', id: 'sk-insp-reset' },
+                    { key: 'inspDestroy', id: 'sk-insp-destroy' },
+                ]
+                /**@type {HTMLElement[]} */
+                const panelItems = []
+
+                for (const def of panelDefs) {
+                    const item = /**@type {ControlPanelItem} */ (document.createElement('sk-control-panel-item'))
+                    if (this._bus) item._bus = this._bus
+                    if (this._state) item._state = this._state
+                    item.name = def.key
+                    item.itemId = def.id
+                    panelItems.push(item)
+                }
+
+                frag.append(...panelItems)
+                break
+            }
+        }
+
+        return frag
     }
 
     /**

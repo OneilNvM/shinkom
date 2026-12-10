@@ -1,6 +1,7 @@
 /**@typedef {import("../../types/types").HSL} HSL */
 /**@typedef {import("../../types/types").PointerState} PointerState */
 
+import { createHTMLElement } from "../helpers"
 import { UIComponent } from "../ui-component"
 import { compat_ui_styles_css } from "./templates/ui-templates/compat-ui-styles.templates"
 import { compat_ui_foot_html } from "./templates/ui-templates/compat-ui/compat-ui-foot.templates"
@@ -12,7 +13,16 @@ import { ui_foot_html } from "./templates/ui-templates/ui-foot.templates"
 import { ui_main_html } from "./templates/ui-templates/ui-main.templates"
 import { ui_nav_html } from "./templates/ui-templates/ui-nav.templates"
 
-export class CompatUIElement extends HTMLElement {
+/**
+ * @type {typeof HTMLElement}
+ */
+// @ts-ignore
+const BaseElement = typeof window !== "undefined" ? HTMLElement : class {}
+
+/**
+ * @extends {BaseElement}
+ */
+export class CompatUIElement extends BaseElement {
     constructor() {
         super()
 
@@ -58,20 +68,19 @@ export class CompatUIElement extends HTMLElement {
         if (this.unsubEvents.length > 0) this.unsubEvents.forEach(cleanup => cleanup())
 
         try {
-            if (page === undefined) {
+            page ? this.renderUIContent(page) : this.renderUIContent("home")
+        } catch (error) {
+            console.error(`[shinkom-render-error] ${error}`)
+        }
+    }
+
+    /**@param {string} page */
+    renderUIContent(page) {
+        switch (page) {
+            case "home": {
                 this.setupHomeEvents()
                 this.uiContainer.replaceChildren(this.renderHome())
-                return
             }
-
-            switch (page) {
-                case "home": {
-                    this.setupHomeEvents()
-                    this.uiContainer.replaceChildren(this.renderHome())
-                }
-            }
-        } catch (error) {
-            console.error(`[shinkom-error] ${error}`)
         }
     }
 
@@ -180,19 +189,6 @@ export class CompatUIElement extends HTMLElement {
         this.unsubEvents.forEach(cleanup => cleanup())
         this.unsubEvents = []
     }
-}
-
-/**
- * @param {string} html 
- * @returns 
- */
-function createHTMLElement(html) {
-    const template = document.createElement('template')
-    template.innerHTML = html
-
-    const el = template.content.firstElementChild
-    if (el === null) throw new Error("Could not create HTML element from HTML string. No first element child.")
-    return el
 }
 
 class CanvasBackground {

@@ -1,0 +1,1 @@
+export const control_panel_modal_html = `<div id="sk-ctrl-panel-modal" class="sk-ctrl-panel-modal"></div>`
