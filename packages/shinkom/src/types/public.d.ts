@@ -1,4 +1,4 @@
-import { CompatControlPanelElement, CompatViewElement } from '../core/elements';
+import { CompatControlPanelElement, CompatUIElement, CompatViewElement } from '../core/elements';
 import { SupportStatement } from './types';
 
 export type ShinkomConfig = {
@@ -68,15 +68,24 @@ export type CSSConfig = {
 }
 
 export type UISharedState = {
-    inspectorExists: boolean;
-    inspectorActive: boolean;
-    inspectorSwitching: boolean;
-    multiElements: boolean;
-    depthLevel: number;
-    ignorePanelEl: CompatControlPanelElement | null;
-    ignoreCompatViewEl: CompatViewElement | null;
-    compatViewTab: "overview" | "results" | "history";
-    maxResultsHistory: number;
+    inspector: {
+        exists: boolean;
+        active: boolean;
+        switching: boolean;
+    }
+    controlPanel: {
+        multiElements: boolean;
+        depthLevel: number;
+        maxResultsHistory: number;
+    }
+    compatView: {
+        currentTab: "overview" | "results" | "history";
+    }
+    ignore: {
+        controlPanelEl: CompatControlPanelElement | null;
+        compatViewEl: CompatViewElement | null;
+        compatUIEl: CompatUIElement | null;
+    }
 }
 
 export type UISharedStateProps = keyof UISharedState

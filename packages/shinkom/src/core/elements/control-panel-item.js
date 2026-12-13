@@ -29,7 +29,7 @@ export class ControlPanelItem extends BaseElement {
         if (this.name === "multiCheck" && this._state) {
             this._renderDliElement = false
             this._state.subscribe((prop, val) => {
-                if (prop === "multiElements") {
+                if (prop === "controlPanel.multiElements") {
                     this._renderDliElement = val
                     this.render()
                 }
@@ -53,7 +53,7 @@ export class ControlPanelItem extends BaseElement {
                         const depthLevelInputHTML = `
                         <div class="sk-depth-level">
                             <p>Enter Depth Level</p>
-                            <input type="text" class="sk-depth-level-input" id="" />
+                            <input type="text" class="sk-depth-level-input" id="sk-depth-level-input" />
                         </div>`
                         const depthLevelInputEl = createHTMLElement(depthLevelInputHTML)
                         this._dliElement = depthLevelInputEl

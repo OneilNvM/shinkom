@@ -1,6 +1,7 @@
 /**@typedef {import('../types/public').UISharedState} UISharedState */
 /**@typedef {import('../types/public').UISharedStateProps} UISharedStateProps */
 import { DEFAULT_STATE } from "./constants";
+import { isPlainObject } from "./helpers";
 
 /**
  * ShinkomState provides shared UI state management for the application.
@@ -24,42 +25,55 @@ export class ShinkomState {
      * @param {UISharedState} initalState
      */
     constructor(initalState = DEFAULT_STATE) {
-        const notify = (/**@type {UISharedStateProps} */ prop, /**@type {any} */ val) => {
+        /**
+         * @param {string} prop 
+         * @param {any} val 
+         */
+        const notify = (prop, val) => {
             this.#listeners.forEach(fn => fn(prop, val))
         }
 
-        this.#state = new Proxy(initalState, {
-            /**
-             * @param {UISharedState} obj
-             * @param {UISharedStateProps} prop 
-             * @returns {any}
-             */
-            get(obj, prop) {
-                return obj[prop]
-            },
-            
-            /**
-             * @param {UISharedState} obj 
-             * @param {UISharedStateProps} prop 
-             * @param {any} val 
-             * @returns {boolean}
-             */
-            set(obj, prop, val) {
-                if (obj[prop] === val) return true;
+        /**
+         * @param {UISharedState} obj
+         * @param {string} prefix
+        */
+        const createReactiveState = (obj, prefix = '') => {
+            return new Proxy(obj, {
+                get(obj, prop, receiver) {
+                    const val = Reflect.get(obj, prop, receiver)
+                    if (typeof prop === 'string' && isPlainObject(val)) {
+                        const nextPrefix = prefix ? `${prefix}.${prop}` : prop
+                        return createReactiveState(val, nextPrefix)
+                    }
+                    return val
+                },
 
-                notify(prop, val);
+                set(obj, prop, val, receiver) {
+                    if (typeof prop !== 'string') {
+                        return Reflect.set(obj, prop, val, receiver)
+                    }
+                    if ( /**@type {any} */(obj)[prop] === val) return true;
+                    
+                    const oldVal = /**@type {any} */(obj)[prop]
+                    const success = Reflect.set(obj, prop, val, receiver)
 
-                /**@type {any} */(obj)[prop] = val
-                console.log(`Setting ${prop} -> ${val}`)
+                    if (success && oldVal !== val) {
+                        const fullPath = prefix ? `${prefix}.${prop}` : prop
+                        notify(fullPath, val);
+                        console.log(`Setting ${fullPath} -> ${val}`)
+                    }
 
-                return true
-            }
-        })
+                    return success
+                }
+            })
+        }
+
+        this.#state = createReactiveState(initalState)
     }
 
     /**
      * @callback Listener
-     * @param {UISharedStateProps} prop 
+     * @param {string} prop 
      * @param {any} val
      */
 

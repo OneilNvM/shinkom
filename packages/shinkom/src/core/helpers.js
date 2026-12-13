@@ -54,3 +54,12 @@ export function createHTMLElement(html) {
     if (el === null) throw new Error("Could not create HTML element from HTML string. No first element child.")
     return el
 }
+
+/**@param {any} value */
+export function isPlainObject(value) {
+    if (typeof value !== 'object' || value === null) return false
+    if (value instanceof Node || value instanceof EventTarget) return false
+    
+    const proto = Object.getPrototypeOf(value)
+    return proto === Object.prototype || proto === null
+}

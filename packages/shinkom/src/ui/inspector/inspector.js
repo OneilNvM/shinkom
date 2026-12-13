@@ -84,7 +84,7 @@ export class CompatInspector extends UIComponent {
     #setupEventBusListeners() {
         this.unsubEvents = [
             this.bus.on('ci:toggle', () => {
-                if (this.#stateBind?.inspectorActive) {
+                if (this.#stateBind?.inspector.active) {
                     this.#removeGlobalListeners()
                 } else {
                     this.#setupGlobalListeners()
@@ -135,7 +135,7 @@ export class CompatInspector extends UIComponent {
             this.enableSwitching = !this.enableSwitching
 
             if (this.#stateBind)
-                this.#stateBind.inspectorSwitching = this.enableSwitching
+                this.#stateBind.inspector.switching = this.enableSwitching
         }
     }
 
@@ -145,8 +145,9 @@ export class CompatInspector extends UIComponent {
      */
     #handleToggleFreeze = e => {
         if (
-            e.composedPath().includes(/**@type {EventTarget} */(this.#stateBind?.ignorePanelEl))
-            || e.composedPath().includes(/**@type {EventTarget} */(this.#stateBind?.ignoreCompatViewEl))
+            e.composedPath().includes(/**@type {EventTarget} */(this.#stateBind?.ignore.controlPanelEl))
+            || e.composedPath().includes(/**@type {EventTarget} */(this.#stateBind?.ignore.compatViewEl))
+            || e.composedPath().includes(/**@type {EventTarget} */(this.#stateBind?.ignore.compatUIEl))
         ) return;
 
         e.preventDefault()
@@ -195,8 +196,8 @@ export class CompatInspector extends UIComponent {
             this.bus.emit('engine:inspect', {
                 detail: {
                     elem: frozenTarget,
-                    multiElements: this.#stateBind.multiElements,
-                    depthLevel: this.#stateBind.depthLevel
+                    multiElements: this.#stateBind.controlPanel.multiElements,
+                    depthLevel: this.#stateBind.controlPanel.depthLevel
                 }
             })
         }
@@ -275,17 +276,17 @@ export class CompatInspector extends UIComponent {
         if (!this.#stateBind)
             this.#stateBind = state
 
-        this.#stateBind.inspectorActive = this.inspectorEl !== null
-        this.#stateBind.inspectorExists = this.inspectorEl !== null
+        this.#stateBind.inspector.active = this.inspectorEl !== null
+        this.#stateBind.inspector.exists = this.inspectorEl !== null
     }
 
     /**
-     * @param {UISharedStateProps} prop 
+     * @param {string} prop 
      * @param {any} val 
      */
     onStateChange(prop, val) {
         switch (prop) {
-            case "inspectorSwitching":
+            case "inspector.switching":
                 this.enableSwitching = val
                 break;
             default:
@@ -310,8 +311,8 @@ export class CompatInspector extends UIComponent {
         this.#setupEventBusListeners()
 
         if (this.#stateBind) {
-            this.#stateBind.inspectorActive = this.inspectorEl !== null
-            this.#stateBind.inspectorExists = this.inspectorEl !== null
+            this.#stateBind.inspector.active = this.inspectorEl !== null
+            this.#stateBind.inspector.exists = this.inspectorEl !== null
         }
     }
 
@@ -338,8 +339,8 @@ export class CompatInspector extends UIComponent {
         this.#setupGlobalListeners()
 
         if (this.#stateBind) {
-            this.#stateBind.inspectorActive = this.inspectorEl !== null
-            this.#stateBind.inspectorExists = this.inspectorEl !== null
+            this.#stateBind.inspector.active = this.inspectorEl !== null
+            this.#stateBind.inspector.exists = this.inspectorEl !== null
         }
     }
 
@@ -362,7 +363,7 @@ export class CompatInspector extends UIComponent {
         }
 
         if (this.#stateBind)
-            this.#stateBind.inspectorActive = true
+            this.#stateBind.inspector.active = true
     }
 
     /**
@@ -380,7 +381,7 @@ export class CompatInspector extends UIComponent {
         this.#inspectorController = null
 
         if (this.#stateBind)
-            this.#stateBind.inspectorActive = false
+            this.#stateBind.inspector.active = false
     }
 
     /**
@@ -469,9 +470,9 @@ export class CompatInspector extends UIComponent {
         this.frozenTarget = null;
 
         if (this.#stateBind) {
-            this.#stateBind.inspectorActive = false
-            this.#stateBind.inspectorExists = false
-            this.#stateBind.inspectorSwitching = false
+            this.#stateBind.inspector.active = false
+            this.#stateBind.inspector.exists = false
+            this.#stateBind.inspector.switching = false
         }
     }
 }

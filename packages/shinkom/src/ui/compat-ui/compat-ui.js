@@ -1,6 +1,7 @@
 /**@typedef {import('../../types/public').UISharedState} UISharedState */
 import { ShinkomBus, ShinkomState, UIComponent } from '../../core'
 import { CompatUIElement } from '../../core/elements'
+import { CompatControlPanel } from '../control-panel'
 
 /**@type {WeakMap<WeakKey, UISharedState>} */
 const internalState = new WeakMap()
@@ -47,7 +48,11 @@ export class CompatUI {
     #bindState() {
         const state = internalState.get(this)
 
-        if (state) this.components.forEach(comp => comp.bindState(state))
+        if (state) {
+            state.ignore.compatUIEl = this.compatUIEl
+
+            this.components.forEach(comp => comp.bindState(state))
+        }
     }
 
     /**
@@ -55,7 +60,6 @@ export class CompatUI {
      */
     init() {
         try {
-            this.#bindState()
             this.compatUIEl = /**@type {CompatUIElement} */(document.createElement('sk-compat-ui'))
 
             this.compatUIEl.components = this.components
@@ -63,8 +67,11 @@ export class CompatUI {
             document.body.appendChild(this.compatUIEl)
 
             this.components.forEach(comp => {
+                if (comp.name === "control-panel") return
                 if (this.compatUIEl) comp.mount(this.compatUIEl.uiContainer)
             })
+
+            this.#bindState()
 
             this.#setupShadowListeners()
         } catch (error) {
@@ -108,6 +115,9 @@ export class CompatUI {
 
     /**@param {PointerEvent} e */
     #handleClickEvents = e => {
+        if (!this.compatUIEl) return
+
+        const controlPanelComponent = /**@type {CompatControlPanel} */ (this.components.find(comp => comp.name === "control-panel"))
         switch (/**@type {HTMLElement} */(e.target).id) {
             case "sk-menu-ic": {
                 console.log("clicked menu icon")
@@ -115,6 +125,11 @@ export class CompatUI {
             }
             case "sk-ctrl-pnl-ic": {
                 console.log("clicked control panel icon")
+                if (controlPanelComponent.controlPanelEl) {
+                    controlPanelComponent.unmountSoft()
+                } else {
+                    controlPanelComponent.mountSoft(this.compatUIEl.uiContainer)
+                }
                 break
             }
         }

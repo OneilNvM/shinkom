@@ -74,5 +74,6 @@ export class Shinkom {
         this.compatUI.destroy()
         
         this.initialized = false
+        instance = null
     }
 }

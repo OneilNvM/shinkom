@@ -119,7 +119,7 @@ export class CompatViewElement extends BaseElement {
      */
     updateResultsHistory(val) {
         if (this.state) {
-            this.resultsHistory = [val, ...this.resultsHistory].slice(0, this.state.getState().maxResultsHistory)
+            this.resultsHistory = [val, ...this.resultsHistory].slice(0, this.state.getState().controlPanel.maxResultsHistory)
         } else {
             this.resultsHistory = [val, ...this.resultsHistory].slice(0, 10)
         }
@@ -243,7 +243,7 @@ export class CompatViewElement extends BaseElement {
         }
         if (this.state) {
             this._unsubState = this.state.subscribe((prop, val) => {
-                if (prop === "compatViewTab") {
+                if (prop === "compatView") {
                     this.currentTab = val
                 }
             })
@@ -315,7 +315,7 @@ export class CompatViewElement extends BaseElement {
             item.viewResult = (res) => {
                 if (!document.startViewTransition) {
                     const sharedState = this.state?.getState()
-                    if (sharedState) sharedState.compatViewTab = "results"
+                    if (sharedState) sharedState.compatView.currentTab = "results"
 
                     this.renderCompatResult(res)
                 } else {
@@ -353,7 +353,7 @@ export class CompatViewElement extends BaseElement {
             mainSection.part.value = "compat-view"
             document.documentElement.dataset.transition = direction
 
-            if (sharedState) sharedState.compatViewTab = "results"
+            if (sharedState) sharedState.compatView.currentTab = "results"
 
             const transition = document.startViewTransition(() => this.renderCompatResult(res))
 
@@ -418,7 +418,7 @@ export class CompatViewElement extends BaseElement {
             item.viewResult = (res) => {
                 if (!document.startViewTransition) {
                     const sharedState = this.state?.getState()
-                    if (sharedState) sharedState.compatViewTab = "results"
+                    if (sharedState) sharedState.compatView.currentTab = "results"
 
                     this.renderCompatResult(res)
                 } else {

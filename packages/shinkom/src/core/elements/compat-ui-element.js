@@ -17,7 +17,7 @@ import { ui_nav_html } from "./templates/ui-templates/ui-nav.templates"
  * @type {typeof HTMLElement}
  */
 // @ts-ignore
-const BaseElement = typeof window !== "undefined" ? HTMLElement : class {}
+const BaseElement = typeof window !== "undefined" ? HTMLElement : class { }
 
 /**
  * @extends {BaseElement}
@@ -49,9 +49,17 @@ export class CompatUIElement extends BaseElement {
         this.uiContainer = /**@type {HTMLDivElement} */(this.shadowRootRef.getElementById('sk-compat-ui'))
     }
 
+    injectFontLink() {
+        const link = document.createElement('link')
+        link.id = "sk-font-link"
+        link.href = "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        link.rel = "stylesheet"
+        document.head.appendChild(link)
+    }
+
     connectedCallback() {
         console.log("connected compat-ui")
-
+        this.injectFontLink()
         this.render()
     }
 
@@ -61,6 +69,8 @@ export class CompatUIElement extends BaseElement {
         }
 
         this.removeHomeEvents()
+        const fontLink = document.getElementById('sk-font-link')
+        if (fontLink) document.head.removeChild(fontLink)
     }
 
     /**@param {string | undefined} page */

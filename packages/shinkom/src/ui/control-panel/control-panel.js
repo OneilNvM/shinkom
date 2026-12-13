@@ -43,9 +43,6 @@ export class CompatControlPanel extends UIComponent {
         this.controlPanelEl = null;
 
         /**@type {HTMLInputElement | null} */
-        this.depthLevelInput = null
-
-        /**@type {HTMLInputElement | null} */
         this.maxResultsHistoryInput = null
 
         /**@type {number} */
@@ -104,16 +101,18 @@ export class CompatControlPanel extends UIComponent {
         if (!this.#stateBind)
             this.#stateBind = state
 
-        this.#stateBind.ignorePanelEl = this.controlPanelEl
+        this.#stateBind.ignore.controlPanelEl = this.controlPanelEl
+
+        this.#handleInspectorTabState()
     }
 
     /**
-     * @param {UISharedStateProps} prop 
+     * @param {string} prop 
      * @param {any} val 
      */
     onStateChange(prop, val) {
         switch (prop) {
-            case "inspectorSwitching":
+            case "inspector.switching":
                 if (this.controlPanelEl) {
                     const toggleSwitchingButton = this.controlPanelEl.shadowRootRef.getElementById('sk-toggle-switching')
 
@@ -121,12 +120,12 @@ export class CompatControlPanel extends UIComponent {
                         toggleSwitchingButton.textContent = val ? "Enabled" : "Disabled"
                 }
                 break;
-            case "inspectorActive":
+            case "inspector.active":
                 if (this.controlPanelEl) {
-                    const toggleInspectorButton = this.controlPanelEl.shadowRootRef.getElementById('sk-toggle-inspector')
+                    const toggleInspectorButton = this.controlPanelEl.shadowRootRef.getElementById('sk-insp-toggle-btn')
 
-                    if (toggleInspectorButton)
-                        toggleInspectorButton.textContent = val ? "Enabled" : "Disabled"
+                    if (toggleInspectorButton && this.#stateBind)
+                        toggleInspectorButton.classList.toggle('active', this.#stateBind.inspector.active)
                 }
                 break;
             default:
@@ -149,6 +148,22 @@ export class CompatControlPanel extends UIComponent {
         this.#setupStateServiceListener()
     }
 
+    /**@param {HTMLDivElement} container */
+    mountSoft(container) {
+        if (this.controlPanelEl || document.querySelector('sk-control-panel')) return
+
+        this.controlPanelEl = /**@type {CompatControlPanelElement}*/(document.createElement('sk-control-panel'))
+
+        if (this.#stateBind)
+            this.#stateBind.ignore.controlPanelEl = this.controlPanelEl
+
+        this.controlPanelEl._state = this.stateService
+
+        container.appendChild(this.controlPanelEl)
+
+        this.#setupShadowListeners()
+    }
+
     /**
      * Sets up event listeners within the `ShadowDOM`.
      */
@@ -159,15 +174,7 @@ export class CompatControlPanel extends UIComponent {
 
         const { signal } = this.#panelController
 
-        const depthLevelInput = this.controlPanelEl.shadowRootRef.getElementById('sk-depth-level')
-
         this.controlPanelEl.shadowHost.addEventListener('click', this.#handleToggleClick, { signal })
-        depthLevelInput?.addEventListener('change', this.#handleDepthLevelValue, { signal })
-
-        if (depthLevelInput) {
-            this.depthLevelInput = /**@type {HTMLInputElement} */ (depthLevelInput)
-            this.depthLevelInput.disabled = !this.#stateBind?.multiElements
-        }
     }
 
     unmount() {
@@ -185,6 +192,24 @@ export class CompatControlPanel extends UIComponent {
         }
     }
 
+    unmountSoft() {
+        if (!this.controlPanelEl) return
+
+        try {
+            if (this.#panelController)
+                this.#panelController.abort()
+
+            this.#panelController = null
+            this.controlPanelEl.remove()
+            this.controlPanelEl = null
+
+            if (this.#stateBind)
+                this.#stateBind.ignore.controlPanelEl = null
+        } catch (error) {
+            console.error(`[shinkom-error] Control Panel error: ${error}`)
+        }
+    }
+
     /**
      * Resets any internal state and event listeners.
      */
@@ -193,14 +218,13 @@ export class CompatControlPanel extends UIComponent {
             this.#panelController.abort()
 
         this.#panelController = null
-        this.depthLevelInput = null;
         this.depthLevel = 0;
         this.multiElements = false;
 
         if (this.#stateBind) {
-            this.#stateBind.depthLevel = 0
-            this.#stateBind.multiElements = false
-            this.#stateBind.ignorePanelEl = null
+            this.#stateBind.controlPanel.depthLevel = 0
+            this.#stateBind.controlPanel.multiElements = false
+            this.#stateBind.ignore.controlPanelEl = null
         }
     }
 
@@ -210,26 +234,6 @@ export class CompatControlPanel extends UIComponent {
     */
     #handleToggleClick = e => {
         switch (/**@type {HTMLElement} */(e.target).id) {
-            case 'sk-show-panel': {
-                if (!this.controlPanelEl) return;
-
-                if (!document.startViewTransition) {
-                    this.controlPanelEl.renderDisplayTransition("show")
-                } else {
-                    this.#handleDisplayTransition("show")
-                }
-                break;
-            }
-            case 'sk-close-panel': {
-                if (!this.controlPanelEl) return;
-
-                if (!document.startViewTransition) {
-                    this.controlPanelEl.renderDisplayTransition("hide")
-                } else {
-                    this.#handleDisplayTransition("hide")
-                }
-                break;
-            }
             case 'sk-inspector-tab': {
                 if (!this.controlPanelEl || this.currentTab === "inspector") return;
 
@@ -262,28 +266,23 @@ export class CompatControlPanel extends UIComponent {
             case 'sk-insp-toggle-btn':
                 this.bus.emit('ci:toggle')
 
-                if (this.#stateBind) /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspectorActive)
+                if (this.#stateBind) /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspector.active)
 
                 break;
             case 'sk-multi-check-btn':
                 this.multiElements = !this.multiElements;
                 /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.multiElements)
-                if (this.depthLevelInput) {
-                    if (this.multiElements) {
-                        this.depthLevelInput.disabled = false
-                    } else {
-                        this.depthLevelInput.disabled = true
-                    }
-                }
-                
+
                 if (this.#stateBind)
-                    this.#stateBind.multiElements = this.multiElements
+                    this.#stateBind.controlPanel.multiElements = this.multiElements
+
+                this.#handleInspectorTabState()
                 break;
             case 'sk-switching-btn':
                 if (this.#stateBind) {
-                    this.#stateBind.inspectorSwitching = !this.#stateBind.inspectorSwitching;
+                    this.#stateBind.inspector.switching = !this.#stateBind.inspector.switching;
 
-                    /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspectorSwitching)
+                    /**@type {HTMLDivElement} */(e.target).classList.toggle('active', this.#stateBind.inspector.switching)
                 }
                 break;
             case 'sk-insp-create-btn':
@@ -332,41 +331,25 @@ export class CompatControlPanel extends UIComponent {
     #handleInspectorTabState() {
         if (!this.controlPanelEl) return
 
-        const depthLevel = this.controlPanelEl.shadowRootRef.getElementById('sk-depth-level')
-        if (depthLevel) {
-            this.depthLevelInput = /**@type {HTMLInputElement} */ (depthLevel)
-            this.depthLevelInput.addEventListener('change', this.#handleDepthLevelValue, { signal: this.#panelController?.signal })
+        if (this.#stateBind) {
+            if (this.#stateBind.controlPanel.multiElements) {
+                const depthLevel = /**@type {HTMLInputElement} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-depth-level-input'))
+                depthLevel.addEventListener('change', this.#handleDepthLevelValue, { signal: this.#panelController?.signal })
 
-            if (this.#stateBind) {
-                if (this.#stateBind.multiElements) {
-                    const checkbox = /**@type {HTMLInputElement} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-toggle-elements'))
-                    checkbox.checked = true
-                } else {
-                    this.depthLevelInput.disabled = true
-                }
-                if (this.#stateBind.depthLevel > 0)
-                    this.depthLevelInput.value = `${this.#stateBind.depthLevel}`
+                const toggle = /**@type {HTMLDivElement} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-multi-check-btn'))
+                toggle.classList.toggle('active', true)
+
+                if (this.#stateBind.controlPanel.depthLevel > 0)
+                    depthLevel.value = `${this.#stateBind.controlPanel.depthLevel}`
             }
         }
 
         if (this.#stateBind) {
-            const switchingToggle = /**@type {HTMLButtonElement | null} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-toggle-switching'))
-            const inspectorToggle = /**@type {HTMLButtonElement | null} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-toggle-inspector'))
+            const switchingToggle = /**@type {HTMLButtonElement | null} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-switching-btn'))
+            const inspectorToggle = /**@type {HTMLButtonElement | null} */ (this.controlPanelEl.shadowRootRef.getElementById('sk-insp-toggle-btn'))
 
-            if (inspectorToggle) {
-                if (this.#stateBind.inspectorActive) {
-                    inspectorToggle.textContent = "Enabled"
-                } else {
-                    inspectorToggle.textContent = "Disabled"
-                }
-            }
-            if (switchingToggle) {
-                if (this.#stateBind.inspectorSwitching) {
-                    switchingToggle.textContent = "Enabled"
-                } else {
-                    switchingToggle.textContent = "Disabled"
-                }
-            }
+            if (inspectorToggle) inspectorToggle.classList.toggle('active', this.#stateBind.inspector.active)
+            if (switchingToggle) switchingToggle.classList.toggle('active', this.#stateBind.inspector.switching)
         }
     }
 
@@ -380,8 +363,8 @@ export class CompatControlPanel extends UIComponent {
             this.maxResultsHistoryInput.addEventListener('change', this.#handleMaxHistoryValue, { signal: this.#panelController?.signal })
 
             if (this.#stateBind) {
-                if (this.#stateBind.maxResultsHistory >= 0 && this.#stateBind.maxResultsHistory != 10)
-                    this.maxResultsHistoryInput.value = `${this.#stateBind.maxResultsHistory}`
+                if (this.#stateBind.controlPanel.maxResultsHistory >= 0 && this.#stateBind.controlPanel.maxResultsHistory != 10)
+                    this.maxResultsHistoryInput.value = `${this.#stateBind.controlPanel.maxResultsHistory}`
             }
         }
     }
@@ -419,7 +402,7 @@ export class CompatControlPanel extends UIComponent {
         this.maxResultsHistory = value
 
         if (this.#stateBind)
-            this.#stateBind.maxResultsHistory = value
+            this.#stateBind.controlPanel.maxResultsHistory = value
     }
 
     /**
@@ -431,6 +414,6 @@ export class CompatControlPanel extends UIComponent {
         this.depthLevel = level
 
         if (this.#stateBind)
-            this.#stateBind.depthLevel = level
+            this.#stateBind.controlPanel.depthLevel = level
     }
 }

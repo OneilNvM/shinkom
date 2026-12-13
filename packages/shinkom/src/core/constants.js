@@ -2,13 +2,22 @@
 
 /**@type {UISharedState} */
 export const DEFAULT_STATE = {
-    inspectorExists: false,
-    inspectorActive: false,
-    inspectorSwitching: false,
-    ignorePanelEl: null,
-    ignoreCompatViewEl: null,
-    multiElements: false,
-    depthLevel: 0,
-    compatViewTab: "overview",
-    maxResultsHistory: 10
+    inspector: {
+        exists: false,
+        active: false,
+        switching: false
+    },
+    controlPanel: {
+        multiElements: false,
+        depthLevel: 0,
+        maxResultsHistory: 10
+    },
+    compatView: {
+        currentTab: "overview"
+    },
+    ignore: {
+        controlPanelEl: null,
+        compatViewEl: null,
+        compatUIEl: null
+    }
 }

@@ -62,22 +62,11 @@ export class CompatControlPanelElement extends BaseElement {
     }
 
     connectedCallback() {
-        this.injectFontLink()
         this.render()
     }
 
     disconnectedCallback() {
         document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== cachedTransitions)
-        const fontLink = document.getElementById('sk-font-link')
-        if (fontLink) document.head.removeChild(fontLink)
-    }
-
-    injectFontLink() {
-        const link = document.createElement('link')
-        link.id = "sk-font-link"
-        link.href = "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-        link.rel = "stylesheet"
-        document.head.appendChild(link)
     }
 
     /**

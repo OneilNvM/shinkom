@@ -148,7 +148,7 @@ export class CompatView extends UIComponent {
         this.active = false
 
         if (this.#stateBind) {
-            this.#stateBind.ignoreCompatViewEl = null
+            this.#stateBind.ignore.compatViewEl = null
         }
     }
 
@@ -159,15 +159,15 @@ export class CompatView extends UIComponent {
         if (!this.#stateBind)
             this.#stateBind = state
 
-        this.#stateBind.ignoreCompatViewEl = this.compatViewEl
+        this.#stateBind.ignore.compatViewEl = this.compatViewEl
     }
 
     /**
-     * @param {UISharedStateProps} prop 
-     * @param {*} val 
+     * @param {string} prop 
+     * @param {any} val 
      */
     onStateChange(prop, val) {
-        if (prop === "compatViewTab") {
+        if (prop === "compatView.currentTab") {
             this.currentTab = val
         }
     }
@@ -245,7 +245,7 @@ export class CompatView extends UIComponent {
             this.compatViewEl.renderTabContent(tab)
 
             if (this.#stateBind)
-                this.#stateBind.compatViewTab = tab
+                this.#stateBind.compatView.currentTab = tab
         } else {
             const mainSection = this.compatViewEl.shadowRootRef.getElementById('sk-compat-view-main')
 
@@ -261,7 +261,7 @@ export class CompatView extends UIComponent {
                 })
 
                 if (this.#stateBind)
-                    this.#stateBind.compatViewTab = tab
+                    this.#stateBind.compatView.currentTab = tab
 
                 try {
                     await transition.finished
