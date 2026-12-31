@@ -10,6 +10,7 @@ export const DEFAULT_STATE = {
     controlPanel: {
         multiElements: false,
         depthLevel: 0,
+        changeMaxResults: false,
         maxResultsHistory: 10
     },
     compatView: {

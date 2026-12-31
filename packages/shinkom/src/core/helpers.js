@@ -55,11 +55,35 @@ export function createHTMLElement(html) {
     return el
 }
 
-/**@param {any} value */
+/**
+ * @param {any} value
+ * @returns {boolean} Boolean represents if object is plain or not
+ */
 export function isPlainObject(value) {
     if (typeof value !== 'object' || value === null) return false
     if (value instanceof Node || value instanceof EventTarget) return false
-    
+
     const proto = Object.getPrototypeOf(value)
     return proto === Object.prototype || proto === null
+}
+
+/**
+ * @param {string} value 
+ * @returns {boolean} Boolean represents valid or invalid HEX value
+ */
+export function isValidHEX(value) {
+    if (!value.startsWith('#') || (value.length !== 4 && value.length !== 7 && value.length !== 9)) return false
+    const regex = /^#([a-f]|[A-F]|[0-9]){3,8}/g
+
+    if (!regex.test(value)) return false
+
+    let numOfHash = 0
+    for (const char of value) {
+        if (numOfHash > 1) break
+        if (char === '#') numOfHash++
+    }
+
+    if (numOfHash > 1) return false
+
+    return true
 }

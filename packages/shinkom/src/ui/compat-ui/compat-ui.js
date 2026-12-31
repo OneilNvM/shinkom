@@ -120,15 +120,13 @@ export class CompatUI {
         const controlPanelComponent = /**@type {CompatControlPanel} */ (this.components.find(comp => comp.name === "control-panel"))
         switch (/**@type {HTMLElement} */(e.target).id) {
             case "sk-menu-ic": {
-                console.log("clicked menu icon")
                 break
             }
             case "sk-ctrl-pnl-ic": {
-                console.log("clicked control panel icon")
                 if (controlPanelComponent.controlPanelEl) {
                     controlPanelComponent.unmountSoft()
                 } else {
-                    controlPanelComponent.mountSoft(this.compatUIEl.uiContainer)
+                    controlPanelComponent.mount(this.compatUIEl.uiContainer)
                 }
                 break
             }

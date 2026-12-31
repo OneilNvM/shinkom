@@ -69,7 +69,7 @@ export class UIComponent {
      * Components should override this to react to updates from the shared state
      * service.
      *
-     * @param {UISharedStateProps} _prop
+     * @param {string} _prop
      * @param {any} _val
      */
     onStateChange(_prop, _val) {

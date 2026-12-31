@@ -76,6 +76,7 @@ export type UISharedState = {
     controlPanel: {
         multiElements: boolean;
         depthLevel: number;
+        changeMaxResults: boolean;
         maxResultsHistory: number;
     }
     compatView: {
